@@ -8,6 +8,7 @@ import { BlogPost } from '@/config/blog';
 import { collection, getDocs, query, where } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { motion } from 'framer-motion';
+import { useT } from '@/components/i18n/locale-provider';
 
 async function getPostData(slug: string): Promise<BlogPost | null> {
     if (!db) return null;
@@ -23,6 +24,7 @@ export default function BlogPostPage() {
     const [post, setPost] = useState<BlogPost | null>(null);
     const [loading, setLoading] = useState(true);
     const { slug } = useParams<{ slug: string }>();
+    const t = useT();
 
     useEffect(() => {
         if (slug) {
@@ -34,7 +36,7 @@ export default function BlogPostPage() {
     }, [slug]);
 
     if (loading) {
-        return <div className="container mx-auto px-4 py-16 md:py-24 text-center text-muted-foreground" role="status">Beitrag wird geladen …</div>
+        return <div className="container mx-auto px-4 py-16 md:py-24 text-center text-muted-foreground" role="status">{t("Beitrag wird geladen …", "Loading article …")}</div>
     }
 
     if (!post) {

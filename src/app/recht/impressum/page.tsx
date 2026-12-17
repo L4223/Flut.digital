@@ -1,17 +1,27 @@
 import type { Metadata } from "next";
 import { siteConfig } from "@/config/site";
+import { getLocale } from "@/lib/i18n-server";
 
-export const metadata: Metadata = {
-  title: "Impressum",
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale();
+  return {
+  title: locale === "en" ? "Legal notice" : "Impressum",
   robots: { index: true, follow: true },
-};
+  };
+}
 
-export default function ImpressumPage() {
+export default async function ImpressumPage() {
+  const locale = await getLocale();
   const { owner, address, phone, email } = siteConfig.contact;
 
   return (
     <div className="container mx-auto max-w-3xl px-4 py-16 md:py-24">
       <div className="prose prose-invert max-w-none prose-h1:text-4xl prose-h1:font-bold prose-h1:tracking-tighter prose-h2:font-semibold prose-a:text-primary hover:prose-a:text-accent">
+        {locale === "en" && (
+          <p lang="en" className="rounded-lg border bg-secondary/50 px-4 py-3 text-sm">
+            This page is provided in German, as required by German law.
+          </p>
+        )}
         <h1>Impressum</h1>
 
         <h2>Angaben gemäß § 5 DDG</h2>

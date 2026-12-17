@@ -2,8 +2,9 @@
 import { useRef } from "react";
 import { motion, useInView } from "framer-motion";
 import { Lightbulb, DraftingCompass, Code, Rocket, Sparkles, UserCheck, Gauge, ShieldCheck } from "lucide-react";
+import { useLocale, useT } from "@/components/i18n/locale-provider";
 
-const steps = [
+const stepsDe = [
   {
     title: "Discovery & Strategie",
     icon: Lightbulb,
@@ -30,7 +31,7 @@ const steps = [
   },
 ];
 
-const principles = [
+const principlesDe = [
   {
     icon: Gauge,
     title: "Effizienter",
@@ -48,7 +49,56 @@ const principles = [
   },
 ];
 
+const stepsEn: typeof stepsDe = [
+  {
+    title: "Discovery & Strategy",
+    icon: Lightbulb,
+    human: "We understand your business, your audience and your goals.",
+    ai: "AI speeds up research, competitor analysis and structuring requirements.",
+  },
+  {
+    title: "Design & Prototype",
+    icon: DraftingCompass,
+    human: "We design a concept that fits your brand.",
+    ai: "With AI, clickable prototypes appear early instead of static drafts – you test real flows.",
+  },
+  {
+    title: "Development",
+    icon: Code,
+    human: "We decide on architecture and quality and review every line.",
+    ai: "AI coding assistants take over routine code, tests and code reviews.",
+  },
+  {
+    title: "Launch & Optimisation",
+    icon: Rocket,
+    human: "We take your project live and keep supporting it.",
+    ai: "Automated checks for accessibility, performance and SEO uncover weak spots.",
+  },
+];
+
+const principlesEn: typeof principlesDe = [
+  {
+    icon: Gauge,
+    title: "More efficient",
+    text: "AI handles routine work. Your budget goes into concept, design and details.",
+  },
+  {
+    icon: UserCheck,
+    title: "Humans decide",
+    text: "We review every result before it goes live. AI is a tool, not the author.",
+  },
+  {
+    icon: ShieldCheck,
+    title: "Responsible",
+    text: "We only share confidential data with AI services after agreeing it with you.",
+  },
+];
+
 export default function ProcessSection() {
+  const { locale } = useLocale();
+  const t = useT();
+  const steps = locale === "en" ? stepsEn : stepsDe;
+  const principles = locale === "en" ? principlesEn : principlesDe;
   const lineRef = useRef<HTMLDivElement>(null);
   const play = useInView(lineRef, { amount: 0.3 });
 
@@ -62,14 +112,16 @@ export default function ProcessSection() {
         transition={{ duration: 0.5 }}
       >
         <p className="mb-3 inline-flex items-center gap-2 rounded-full border border-primary/40 bg-primary/10 px-3 py-1 text-sm font-semibold text-accent">
-          <Sparkles className="h-4 w-4" aria-hidden /> KI-gestützter Workflow
+          <Sparkles className="h-4 w-4" aria-hidden /> {t("KI-gestützter Workflow", "AI-assisted workflow")}
         </p>
         <h2 id="prozess-titel" className="text-3xl font-bold tracking-tighter md:text-4xl">
-          Erfahrung am Steuer, KI als Turbo
+          {t("Erfahrung am Steuer, KI als Turbo", "Experience at the wheel, AI as the turbo")}
         </h2>
         <p className="mt-4 text-lg text-muted-foreground">
-          Wir setzen künstliche Intelligenz gezielt in jedem Projektschritt ein – für kürzere Wege, mehr Zeit für Qualität und
-          bessere Ergebnisse. Die Entscheidungen treffen wir.
+          {t(
+            "Wir setzen künstliche Intelligenz gezielt in jedem Projektschritt ein – für kürzere Wege, mehr Zeit für Qualität und bessere Ergebnisse. Die Entscheidungen treffen wir.",
+            "We use artificial intelligence deliberately in every project step – for shorter paths, more time for quality and better results. The decisions are ours.",
+          )}
         </p>
       </motion.div>
 
@@ -93,13 +145,13 @@ export default function ProcessSection() {
                 <step.icon className="h-6 w-6 text-primary" aria-hidden />
               </div>
               <div className="flex flex-1 flex-col rounded-2xl border bg-secondary/40 p-6">
-                <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">Schritt {i + 1}</p>
+                <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">{t("Schritt", "Step")} {i + 1}</p>
                 <h3 className="mt-1 text-xl font-bold">{step.title}</h3>
                 <p className="mt-3 text-muted-foreground">{step.human}</p>
                 <p className="mt-4 flex gap-2 rounded-lg border border-primary/30 bg-primary/5 p-3 text-sm">
                   <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-accent" aria-hidden />
                   <span>
-                    <span className="sr-only">KI-Unterstützung: </span>
+                    <span className="sr-only">{t("KI-Unterstützung: ", "AI support: ")}</span>
                     {step.ai}
                   </span>
                 </p>

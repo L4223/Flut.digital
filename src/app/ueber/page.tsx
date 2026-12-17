@@ -4,6 +4,7 @@ import { Check, Zap, Target } from "lucide-react";
 import CtaButton from "@/components/cta-button";
 import Link from "next/link";
 import { motion } from "framer-motion";
+import { useT } from "@/components/i18n/locale-provider";
 
 const teamMembers = [
   {
@@ -28,6 +29,7 @@ const cardVariants = {
 };
 
 export default function UeberPage() {
+  const t = useT();
   return (
     <div className="container mx-auto px-8 py-16 md:py-24 space-y-24 md:space-y-32">
       <motion.header
@@ -37,12 +39,13 @@ export default function UeberPage() {
         transition={{ duration: 0.5 }}
       >
         <h1 className="text-4xl md:text-6xl font-bold tracking-tighter mb-6">
-          Wir sind Flut.digital
+          {t("Wir sind Flut.digital", "We are Flut.digital")}
         </h1>
         <p className="text-lg md:text-xl text-muted-foreground">
-          Eine Digitalagentur, die an der Schnittstelle von Design, Technologie
-          und Strategie agiert, um außergewöhnliche digitale Erlebnisse zu
-          schaffen.
+          {t(
+            "Eine Digitalagentur, die an der Schnittstelle von Design, Technologie und Strategie agiert, um außergewöhnliche digitale Erlebnisse zu schaffen.",
+            "A digital agency working at the intersection of design, technology and strategy to create exceptional digital experiences.",
+          )}
         </p>
       </motion.header>
 
@@ -64,10 +67,12 @@ export default function UeberPage() {
           className="p-8 bg-secondary/50 rounded-lg"
         >
           <Target className="w-12 h-12 mx-auto mb-4 text-primary" />
-          <h2 className="text-xl font-bold mb-2">Unsere Mission</h2>
+          <h2 className="text-xl font-bold mb-2">{t("Unsere Mission", "Our mission")}</h2>
           <p className="text-muted-foreground">
-            Innovative Lösungen entwickeln, die echten Mehrwert schaffen und
-            unsere Kunden im digitalen Zeitalter voranbringen.
+            {t(
+              "Innovative Lösungen entwickeln, die echten Mehrwert schaffen und unsere Kunden im digitalen Zeitalter voranbringen.",
+              "Building innovative solutions that create real value and move our clients forward in the digital age.",
+            )}
           </p>
         </motion.div>
         <motion.div
@@ -75,10 +80,12 @@ export default function UeberPage() {
           className="p-8 bg-secondary/50 rounded-lg"
         >
           <Zap className="w-12 h-12 mx-auto mb-4 text-primary" />
-          <h2 className="text-xl font-bold mb-2">Unsere Vision</h2>
+          <h2 className="text-xl font-bold mb-2">{t("Unsere Vision", "Our vision")}</h2>
           <p className="text-muted-foreground">
-            Die führende Agentur für anspruchsvolle digitale Transformationen zu
-            sein, die für Qualität und Kreativität bekannt ist.
+            {t(
+              "Die führende Agentur für anspruchsvolle digitale Transformationen zu sein, die für Qualität und Kreativität bekannt ist.",
+              "To be the leading agency for ambitious digital transformations, known for quality and creativity.",
+            )}
           </p>
         </motion.div>
         <motion.div
@@ -86,10 +93,12 @@ export default function UeberPage() {
           className="p-8 bg-secondary/50 rounded-lg"
         >
           <Check className="w-12 h-12 mx-auto mb-4 text-primary" />
-          <h2 className="text-xl font-bold mb-2">Unsere Werte</h2>
+          <h2 className="text-xl font-bold mb-2">{t("Unsere Werte", "Our values")}</h2>
           <p className="text-muted-foreground">
-            Partnerschaft, Transparenz, Exzellenz und eine unstillbare Neugier
-            treiben uns jeden Tag an.
+            {t(
+              "Partnerschaft, Transparenz, Exzellenz und eine unstillbare Neugier treiben uns jeden Tag an.",
+              "Partnership, transparency, excellence and an endless curiosity drive us every day.",
+            )}
           </p>
         </motion.div>
       </motion.div>
@@ -102,7 +111,7 @@ export default function UeberPage() {
         viewport={{ once: true, amount: 0.3 }}
       >
         <h2 className="text-3xl md:text-4xl font-bold tracking-tighter mb-12">
-          Das Team
+          {t("Das Team", "The team")}
         </h2>
         <div className="flex justify-center gap-8 md:gap-16">
           {teamMembers.map((member, i) => (
@@ -140,14 +149,16 @@ export default function UeberPage() {
         viewport={{ once: true, amount: 0.3 }}
       >
         <h2 className="text-3xl font-bold mb-4">
-          Interesse an einer Zusammenarbeit?
+          {t("Interesse an einer Zusammenarbeit?", "Interested in working together?")}
         </h2>
         <p className="text-muted-foreground mb-8 max-w-2xl mx-auto">
-          Wir sind immer auf der Suche nach neuen Herausforderungen und
-          spannenden Projekten.
+          {t(
+            "Wir sind immer auf der Suche nach neuen Herausforderungen und spannenden Projekten.",
+            "We are always looking for new challenges and exciting projects.",
+          )}
         </p>
         <CtaButton asChild size="lg">
-          <Link href="/kontakt">Lassen Sie uns reden</Link>
+          <Link href="/kontakt">{t("Lassen Sie uns reden", "Let's talk")}</Link>
         </CtaButton>
       </motion.div>
     </div>

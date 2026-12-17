@@ -9,9 +9,12 @@ import { collection, getDocs, orderBy, query } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import { BlogPost } from "@/config/blog";
 import { motion } from "framer-motion";
+import { useLocale, useT } from "@/components/i18n/locale-provider";
 
 export default function BlogPage() {
   const [blogPosts, setBlogPosts] = useState<BlogPost[]>([]);
+  const { locale } = useLocale();
+  const t = useT();
 
   useEffect(() => {
     const fetchPosts = async () => {
@@ -32,10 +35,13 @@ export default function BlogPage() {
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5 }}
       >
-        <h1 className="text-4xl md:text-5xl font-bold tracking-tighter mb-4">Unser Tech-Blog</h1>
+        <h1 className="text-4xl md:text-5xl font-bold tracking-tighter mb-4">{t("Unser Tech-Blog", "Our tech blog")}</h1>
         <p className="text-lg md:text-xl text-muted-foreground max-w-3xl mx-auto">
-          Einblicke, Anleitungen und Gedanken aus der Welt der digitalen Innovation.
+          {t("Einblicke, Anleitungen und Gedanken aus der Welt der digitalen Innovation.", "Insights, guides and thoughts from the world of digital innovation.")}
         </p>
+        {locale === "en" && (
+          <p className="mt-3 text-sm text-muted-foreground">Our articles are currently written in German.</p>
+        )}
       </motion.header>
       
       <motion.div 

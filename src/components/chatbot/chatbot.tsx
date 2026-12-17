@@ -12,6 +12,7 @@ import { cn } from "@/lib/utils"
 import { aiChatbotInitialPrompt } from "@/ai/flows/ai-chatbot-initial-prompt"
 import { aiChatbotAnswerQuestions } from "@/ai/flows/ai-chatbot-answer-questions"
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "../ui/tooltip"
+import { useLocale, useT } from "@/components/i18n/locale-provider"
 
 type Message = {
   id: number
@@ -29,16 +30,23 @@ export default function Chatbot() {
   const launcherRef = useRef<HTMLButtonElement>(null)
   const dialogId = useId()
   const titleId = useId()
+  const { locale } = useLocale()
+  const t = useT()
 
   useEffect(() => {
     if (isOpen && messages.length === 0) {
       setIsLoading(true);
-      aiChatbotInitialPrompt({})
+      aiChatbotInitialPrompt({ locale })
         .then(response => setMessages([{ id: 1, role: "bot", text: response.greeting }]))
-        .catch(() => setMessages([{ id: 1, role: "bot", text: "Hallo! Wie kann ich Ihnen zu unseren Leistungen weiterhelfen?" }]))
+        .catch(() => setMessages([{ id: 1, role: "bot", text: t("Hallo! Wie kann ich Ihnen zu unseren Leistungen weiterhelfen?", "Hello! How can I help you with our services?") }]))
         .finally(() => setIsLoading(false));
     }
-  }, [isOpen, messages.length]);
+  }, [isOpen, messages.length, locale, t]);
+
+  // A new language starts a fresh conversation with the matching greeting.
+  useEffect(() => {
+    setMessages([]);
+  }, [locale]);
 
   // Move focus into the chat when it opens; Escape closes and returns focus.
   useEffect(() => {
@@ -76,12 +84,12 @@ export default function Chatbot() {
     setIsLoading(true)
 
     try {
-      const response = await aiChatbotAnswerQuestions({ question });
+      const response = await aiChatbotAnswerQuestions({ question, locale });
       const botMessage: Message = { id: Date.now() + 1, role: "bot", text: response.answer };
       setMessages(prev => [...prev, botMessage]);
     } catch (error) {
       console.error("Error calling AI:", error);
-      const errorMessage: Message = { id: Date.now() + 1, role: "bot", text: "Entschuldigung, es ist ein Fehler aufgetreten." };
+      const errorMessage: Message = { id: Date.now() + 1, role: "bot", text: t("Entschuldigung, es ist ein Fehler aufgetreten.", "Sorry, something went wrong.") };
       setMessages(prev => [...prev, errorMessage]);
     } finally {
       setIsLoading(false);
@@ -111,7 +119,7 @@ export default function Chatbot() {
                 size="icon"
                 className="rounded-full w-14 h-14 brand-gradient shadow-lg"
                 onClick={() => setIsOpen(true)}
-                aria-label="KI-Chat öffnen"
+                aria-label={t("KI-Chat öffnen", "Open AI chat")}
                 aria-expanded={isOpen}
                 aria-controls={dialogId}
               >
@@ -120,7 +128,7 @@ export default function Chatbot() {
             </motion.div>
           </TooltipTrigger>
           <TooltipContent side="left">
-            <p>Fragen? Chatten Sie mit unserer KI.</p>
+            <p>{t("Fragen? Chatten Sie mit unserer KI.", "Questions? Chat with our AI.")}</p>
           </TooltipContent>
         </Tooltip>
       </TooltipProvider>
@@ -141,9 +149,9 @@ export default function Chatbot() {
             <div className="flex items-center justify-between p-4 border-b">
               <div className="flex items-center gap-3">
                 <Bot className="w-6 h-6 text-primary" aria-hidden="true" />
-                <h2 id={titleId} className="font-semibold text-lg">Flut KI-Assistent</h2>
+                <h2 id={titleId} className="font-semibold text-lg">{t("Flut KI-Assistent", "Flut AI assistant")}</h2>
               </div>
-              <Button variant="ghost" size="icon" onClick={closeChat} aria-label="Chat schließen">
+              <Button variant="ghost" size="icon" onClick={closeChat} aria-label={t("Chat schließen", "Close chat")}>
                 <X className="w-5 h-5" aria-hidden="true" />
               </Button>
             </div>
@@ -188,7 +196,7 @@ export default function Chatbot() {
                       </Avatar>
                     <div className="max-w-[80%] rounded-xl px-4 py-3 bg-background flex items-center gap-2">
                         <Loader className="w-4 h-4 animate-spin"/>
-                        <span className="text-sm text-muted-foreground">denkt nach …</span>
+                        <span className="text-sm text-muted-foreground">{t("denkt nach …", "thinking …")}</span>
                     </div>
                   </div>
                 )}
@@ -203,8 +211,8 @@ export default function Chatbot() {
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
                   onKeyDown={handleKeyDown}
-                  placeholder="Stellen Sie eine Frage …"
-                  aria-label="Ihre Frage an den KI-Assistenten"
+                  placeholder={t("Stellen Sie eine Frage …", "Ask a question …")}
+                  aria-label={t("Ihre Frage an den KI-Assistenten", "Your question for the AI assistant")}
                   className="pr-12 h-12"
                   maxLength={500}
                 />
@@ -213,14 +221,14 @@ export default function Chatbot() {
                   className="absolute top-1/2 -translate-y-1/2 right-1.5 w-10 h-10 brand-gradient"
                   onClick={handleSend}
                   disabled={isLoading || input.trim() === ""}
-                  aria-label="Frage senden"
+                  aria-label={t("Frage senden", "Send question")}
                 >
                   <Send className="w-4 h-4" aria-hidden="true" />
                 </Button>
               </div>
               <p className="mt-2 text-xs text-muted-foreground">
-                Antworten erzeugt ein KI-Modell über Groq. Bitte keine persönlichen Daten eingeben.{" "}
-                <Link href="/recht/datenschutz" className="underline underline-offset-2 hover:text-primary">Datenschutz</Link>
+                {t("Antworten erzeugt ein KI-Modell über Groq. Bitte keine persönlichen Daten eingeben.", "Answers are generated by an AI model via Groq. Please don't enter personal data.")}{" "}
+                <Link href="/recht/datenschutz" className="underline underline-offset-2 hover:text-primary">{t("Datenschutz", "Privacy")}</Link>
               </p>
             </div>
           </motion.div>

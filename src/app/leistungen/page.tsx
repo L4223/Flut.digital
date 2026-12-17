@@ -1,14 +1,18 @@
-import { services } from "@/config/services";
+import { getServices } from "@/config/services";
+import { getLocale } from "@/lib/i18n-server";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 
-export default function LeistungenPage() {
+export default async function LeistungenPage() {
+  const locale = await getLocale();
+  const t = (de: string, en: string) => (locale === "en" ? en : de);
+  const services = getServices(locale);
   return (
     <div className="container mx-auto px-4 py-16 sm:px-8 md:py-24">
       <header className="mb-12 text-center md:mb-16">
-        <h1 className="mb-4 text-4xl font-bold tracking-tighter md:text-5xl">Unsere Leistungen</h1>
+        <h1 className="mb-4 text-4xl font-bold tracking-tighter md:text-5xl">{t("Unsere Leistungen", "Our services")}</h1>
         <p className="mx-auto max-w-3xl text-lg text-muted-foreground md:text-xl">
-          Wir bieten ein umfassendes Spektrum an digitalen Dienstleistungen, um Ihre Visionen Wirklichkeit werden zu lassen.
+          {t("Wir bieten ein umfassendes Spektrum an digitalen Dienstleistungen, um Ihre Visionen Wirklichkeit werden zu lassen.", "We offer a broad range of digital services to turn your vision into reality.")}
         </p>
       </header>
 
@@ -31,7 +35,7 @@ export default function LeistungenPage() {
                 />
               </h2>
               <p className="mt-3 text-muted-foreground">{service.description}</p>
-              <ul className="mt-6 flex flex-wrap gap-2" aria-label={`Schwerpunkte ${service.title}`}>
+              <ul className="mt-6 flex flex-wrap gap-2" aria-label={`${t("Schwerpunkte", "Focus areas")} ${service.title}`}>
                 {service.features.slice(0, 3).map((f) => (
                   <li key={f} className="rounded-full border bg-background/60 px-3 py-1 text-xs text-muted-foreground">
                     {f}

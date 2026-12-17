@@ -1,5 +1,7 @@
-import { services, type Service } from "@/config/services";
-import { staticReferences } from "@/config/references";
+import { getServices, type Service } from "@/config/services";
+import { getStaticReferences } from "@/config/references";
+import { getLocale } from "@/lib/i18n-server";
+import type { Locale } from "@/lib/i18n";
 import { siteConfig } from "@/config/site";
 import { notFound } from "next/navigation";
 import Image from "next/image";
@@ -12,19 +14,18 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/
 import { ServiceIllustration } from "@/components/services/service-detail-parts";
 import { cn } from "@/lib/utils";
 
-export async function generateStaticParams() {
-  return services.map((service) => ({ slug: service.slug }));
-}
+// Rendered per request, because the language comes from a cookie.
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
-  const service = getServiceData(slug);
+  const service = getServiceData(slug, await getLocale());
   if (!service) return {};
   return { title: { absolute: `${service.title} | Flut.digital` }, description: service.description };
 }
 
-function getServiceData(slug: string): Service | undefined {
-  return services.find((service) => service.slug === slug);
+function getServiceData(slug: string, locale: Locale): Service | undefined {
+  return getServices(locale).find((service) => service.slug === slug);
 }
 
 function SectionHeading({ title, text, id }: { title: string; text?: string; id: string }) {
@@ -40,7 +41,9 @@ function SectionHeading({ title, text, id }: { title: string; text?: string; id:
 
 export default async function ServiceDetailPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const service = getServiceData(slug);
+  const locale = await getLocale();
+  const t = (de: string, en: string) => (locale === "en" ? en : de);
+  const service = getServiceData(slug, locale);
 
   if (!service) {
     notFound();
@@ -48,10 +51,10 @@ export default async function ServiceDetailPage({ params }: { params: Promise<{ 
 
   const { Icon } = service;
   const references = service.references
-    .map((s) => staticReferences.find((r) => r.slug === s))
+    .map((s) => getStaticReferences(locale).find((r) => r.slug === s))
     .filter((r): r is NonNullable<typeof r> => Boolean(r));
   const single = references.length === 1;
-  const otherServices = services.filter((s) => s.slug !== service.slug);
+  const otherServices = getServices(locale).filter((s) => s.slug !== service.slug);
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -83,11 +86,11 @@ export default async function ServiceDetailPage({ params }: { params: Promise<{ 
       {/* ---------- Hero ---------- */}
       <section className="relative isolate" aria-labelledby="service-titel">
         <div className="absolute inset-0 -z-10 radial-glow" aria-hidden="true" />
-        <nav aria-label="Brotkrumen" className="mb-8 text-sm text-muted-foreground">
+        <nav aria-label={t("Brotkrumen", "Breadcrumb")} className="mb-8 text-sm text-muted-foreground">
           <ol className="flex items-center gap-1.5">
             <li>
               <Link href="/leistungen" className="hover:text-foreground">
-                Leistungen
+                {t("Leistungen", "Services")}
               </Link>
             </li>
             <li aria-hidden="true">
@@ -109,7 +112,7 @@ export default async function ServiceDetailPage({ params }: { params: Promise<{ 
               {service.title}
             </h1>
             <p className="mt-5 text-lg text-muted-foreground md:text-xl">{service.description}</p>
-            <ul className="mt-6 flex flex-wrap gap-2" aria-label={`Schwerpunkte ${service.title}`}>
+            <ul className="mt-6 flex flex-wrap gap-2" aria-label={`${t("Schwerpunkte", "Focus areas")} ${service.title}`}>
               {service.features.map((f) => (
                 <li key={f} className="rounded-full border bg-background/60 px-3 py-1 text-sm text-muted-foreground">
                   {f}
@@ -119,12 +122,12 @@ export default async function ServiceDetailPage({ params }: { params: Promise<{ 
             <div className="mt-8 flex flex-wrap gap-3">
               <CtaButton asChild size="lg">
                 <Link href="/kontakt">
-                  Kostenloses Erstgespräch
+                  {t("Kostenloses Erstgespräch", "Free initial call")}
                   <ArrowRight className="ml-1" aria-hidden />
                 </Link>
               </CtaButton>
               <Button asChild size="lg" variant="outline">
-                <a href="#leistungsumfang">Leistungsumfang ansehen</a>
+                <a href="#leistungsumfang">{t("Leistungsumfang ansehen", "See what's included")}</a>
               </Button>
             </div>
           </div>
@@ -153,7 +156,7 @@ export default async function ServiceDetailPage({ params }: { params: Promise<{ 
         </div>
         <div className="lg:col-span-5">
           <div className="rounded-2xl border bg-secondary/40 p-6 md:p-8">
-            <h3 className="text-lg font-semibold">Was Sie davon haben</h3>
+            <h3 className="text-lg font-semibold">{t("Was Sie davon haben", "What you get")}</h3>
             <ul className="mt-5 space-y-4">
               {service.outcomes.map((o) => (
                 <li key={o} className="flex gap-3">
@@ -172,8 +175,8 @@ export default async function ServiceDetailPage({ params }: { params: Promise<{ 
       <section id="leistungsumfang" className="mt-24 scroll-mt-24 md:mt-32" aria-labelledby="umfang-titel">
         <SectionHeading
           id="umfang-titel"
-          title="Was wir konkret für Sie umsetzen"
-          text="Einzeln buchbar oder als Paket – wir stellen zusammen, was Ihr Projekt wirklich braucht."
+          title={t("Was wir konkret für Sie umsetzen", "What we build for you")}
+          text={t("Einzeln buchbar oder als Paket – wir stellen zusammen, was Ihr Projekt wirklich braucht.", "Bookable individually or as a package – we put together what your project really needs.")}
         />
         <ul className="grid gap-x-10 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
           {service.offerings.map((o) => (
@@ -190,7 +193,7 @@ export default async function ServiceDetailPage({ params }: { params: Promise<{ 
 
       {/* ---------- Use cases ---------- */}
       <section className="mt-24 md:mt-32" aria-labelledby="einsatz-titel">
-        <SectionHeading id="einsatz-titel" title="Wofür Kunden uns beauftragen" />
+        <SectionHeading id="einsatz-titel" title={t("Wofür Kunden uns beauftragen", "What clients hire us for")} />
         <ul className="grid gap-px overflow-hidden rounded-2xl border bg-border md:grid-cols-3">
           {service.useCases.map((u) => (
             <li key={u.title} className="bg-background p-6 md:p-8">
@@ -205,8 +208,8 @@ export default async function ServiceDetailPage({ params }: { params: Promise<{ 
       <section className="mt-24 md:mt-32" aria-labelledby="ablauf-titel">
         <SectionHeading
           id="ablauf-titel"
-          title="So läuft ein Projekt ab"
-          text="Klare Schritte, regelmäßige Zwischenstände und keine Überraschungen bei Zeit und Budget."
+          title={t("So läuft ein Projekt ab", "How a project works")}
+          text={t("Klare Schritte, regelmäßige Zwischenstände und keine Überraschungen bei Zeit und Budget.", "Clear steps, regular previews and no surprises on time and budget.")}
         />
         <div className="relative">
         <div
@@ -230,12 +233,12 @@ export default async function ServiceDetailPage({ params }: { params: Promise<{ 
           <div className="rounded-2xl border border-primary/30 bg-primary/5 p-6 md:p-8 lg:col-span-3">
             <p className="flex items-center gap-2 text-sm font-semibold text-accent">
               <Sparkles className="h-4 w-4" aria-hidden />
-              So setzen wir KI hier ein
+              {t("So setzen wir KI hier ein", "How we use AI here")}
             </p>
             <p className="mt-3 text-lg leading-relaxed">{service.aiNote}</p>
           </div>
           <div className="rounded-2xl border bg-secondary/40 p-6 md:p-8 lg:col-span-2">
-            <p className="text-sm font-semibold text-muted-foreground">Werkzeuge & Technologien</p>
+            <p className="text-sm font-semibold text-muted-foreground">{t("Werkzeuge & Technologien", "Tools & technologies")}</p>
             <ul className="mt-4 flex flex-wrap gap-2">
               {service.stack.map((t) => (
                 <li key={t} className="rounded-md border bg-background/60 px-2.5 py-1 text-sm">
@@ -244,7 +247,7 @@ export default async function ServiceDetailPage({ params }: { params: Promise<{ 
               ))}
             </ul>
             <Link href="/tech" className="mt-5 inline-flex items-center gap-1 text-sm text-accent hover:underline">
-              Mehr zu unserem Tech-Stack <ArrowRight className="h-4 w-4" aria-hidden />
+              {t("Mehr zu unserem Tech-Stack", "More about our tech stack")} <ArrowRight className="h-4 w-4" aria-hidden />
             </Link>
           </div>
         </div>
@@ -253,7 +256,7 @@ export default async function ServiceDetailPage({ params }: { params: Promise<{ 
       {/* ---------- References ---------- */}
       {references.length > 0 && (
         <section className="mt-24 md:mt-32" aria-labelledby="referenzen-titel">
-          <SectionHeading id="referenzen-titel" title="Projekte aus diesem Bereich" />
+          <SectionHeading id="referenzen-titel" title={t("Projekte aus diesem Bereich", "Projects in this area")} />
           <div className={cn("grid gap-6", references.length > 1 && "md:grid-cols-2")}>
             {references.map((ref, i) => (
               <div
@@ -295,13 +298,13 @@ export default async function ServiceDetailPage({ params }: { params: Promise<{ 
       <section className="mt-24 grid gap-10 md:mt-32 lg:grid-cols-12 lg:gap-16" aria-labelledby="faq-titel">
         <div className="lg:col-span-4">
                     <h2 id="faq-titel" className="text-3xl font-bold tracking-tighter md:text-4xl">
-            Häufige Fragen
+            {t("Häufige Fragen", "Frequently asked questions")}
           </h2>
           <p className="mt-4 text-muted-foreground">
-            Ihre Frage ist nicht dabei? Schreiben Sie uns oder fragen Sie den Chat-Assistenten unten rechts.
+            {t("Ihre Frage ist nicht dabei? Schreiben Sie uns oder fragen Sie den Chat-Assistenten unten rechts.", "Your question isn't listed? Write to us or ask the chat assistant in the bottom right corner.")}
           </p>
           <Link href="/kontakt" className="mt-4 inline-flex items-center gap-1 text-accent hover:underline">
-            Frage stellen <ArrowRight className="h-4 w-4" aria-hidden />
+            {t("Frage stellen", "Ask a question")} <ArrowRight className="h-4 w-4" aria-hidden />
           </Link>
         </div>
         <Accordion type="single" collapsible className="lg:col-span-8">
@@ -319,15 +322,17 @@ export default async function ServiceDetailPage({ params }: { params: Promise<{ 
       {/* ---------- CTA ---------- */}
       <section className="relative mt-24 overflow-hidden rounded-2xl border p-8 text-center md:mt-32 md:p-16">
         <div className="absolute inset-0 -z-10 radial-glow" aria-hidden="true" />
-        <h2 className="text-3xl font-bold tracking-tighter md:text-4xl">Lassen Sie uns über Ihr Projekt sprechen</h2>
+        <h2 className="text-3xl font-bold tracking-tighter md:text-4xl">{t("Lassen Sie uns über Ihr Projekt sprechen", "Let's talk about your project")}</h2>
         <p className="mx-auto mt-4 max-w-2xl text-lg text-muted-foreground">
-          In einem kostenlosen Erstgespräch klären wir, was Sie vorhaben, was sinnvoll ist und womit Sie rechnen können –
-          unverbindlich und ehrlich.
+          {t(
+            "In einem kostenlosen Erstgespräch klären wir, was Sie vorhaben, was sinnvoll ist und womit Sie rechnen können – unverbindlich und ehrlich.",
+            "In a free initial call we clarify what you're planning, what makes sense and what to expect – no obligation, honest advice.",
+          )}
         </p>
         <div className="mt-8 flex flex-wrap justify-center gap-3">
           <CtaButton asChild size="lg">
             <Link href="/kontakt">
-              Kostenloses Erstgespräch
+              {t("Kostenloses Erstgespräch", "Free initial call")}
               <ArrowRight className="ml-1" aria-hidden />
             </Link>
           </CtaButton>
@@ -340,7 +345,7 @@ export default async function ServiceDetailPage({ params }: { params: Promise<{ 
       {/* ---------- Other services ---------- */}
       <nav className="mt-24 md:mt-32" aria-labelledby="weitere-titel">
         <h2 id="weitere-titel" className="mb-6 text-xl font-semibold">
-          Weitere Leistungen
+          {t("Weitere Leistungen", "More services")}
         </h2>
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {otherServices.map((s) => (

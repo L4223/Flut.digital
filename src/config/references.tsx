@@ -2,6 +2,8 @@
 import { collection, getDocs, writeBatch, doc } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import React from "react";
+import type { Locale } from "@/lib/i18n";
+import { referencesEn } from "./references.en";
 
 export type Reference = {
     slug: string;
@@ -137,4 +139,19 @@ export async function migrateReferencesToFirestore() {
   } else {
     // console.log('References already exist in Firestore. No migration needed.');
   }
+}
+
+/** Static case studies in the requested language. */
+export function getStaticReferences(locale: Locale): Reference[] {
+  if (locale === "de") return staticReferences;
+  return staticReferences.map((r) => {
+    const en = referencesEn[r.slug];
+    if (!en) return r;
+    const { galleryAlts, ...text } = en;
+    return {
+      ...r,
+      ...text,
+      gallery: r.gallery?.map((g, i) => ({ ...g, alt: galleryAlts?.[i] ?? g.alt })),
+    };
+  });
 }

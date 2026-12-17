@@ -3,7 +3,8 @@ import { useRef, useState, type KeyboardEvent } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
-import { techLayers } from "@/config/tech";
+import { getTechLayers } from "@/config/tech";
+import { useLocale, useT } from "@/components/i18n/locale-provider";
 import { cn } from "@/lib/utils";
 
 /**
@@ -11,6 +12,9 @@ import { cn } from "@/lib/utils";
  * the slabs in the graphic) explains in plain words what it does for the client.
  */
 export default function TechStackSection() {
+  const { locale } = useLocale();
+  const t = useT();
+  const techLayers = getTechLayers(locale);
   const [active, setActive] = useState(0);
   const tabsRef = useRef<(HTMLButtonElement | null)[]>([]);
   const layer = techLayers[active];
@@ -35,10 +39,10 @@ export default function TechStackSection() {
       <div className="mx-auto mb-12 max-w-2xl text-center">
         <p className="mb-3 text-sm font-semibold uppercase tracking-widest text-accent">Tech-Stack</p>
         <h2 id="tech-titel" className="text-3xl font-bold tracking-tighter md:text-4xl">
-          Was unter der Haube steckt
+          {t("Was unter der Haube steckt", "What's under the hood")}
         </h2>
         <p className="mt-4 text-lg text-muted-foreground">
-          Jede Website besteht aus Schichten. Hier sehen Sie, welche Technologien wir wofür einsetzen – und was Sie davon haben.
+          {t("Jede Website besteht aus Schichten. Hier sehen Sie, welche Technologien wir wofür einsetzen – und was Sie davon haben.", "Every website is made of layers. Here you can see which technologies we use for what – and what you get out of them.")}
         </p>
       </div>
 
@@ -77,7 +81,7 @@ export default function TechStackSection() {
         </div>
 
         <div>
-          <div role="tablist" aria-label="Ebenen des Tech-Stacks" className="mb-6 flex flex-wrap gap-2" onKeyDown={onKeyDown}>
+          <div role="tablist" aria-label={t("Ebenen des Tech-Stacks", "Layers of the tech stack")} className="mb-6 flex flex-wrap gap-2" onKeyDown={onKeyDown}>
             {techLayers.map((l, i) => (
               <button
                 key={l.id}
@@ -115,7 +119,7 @@ export default function TechStackSection() {
             </motion.div>
           </div>
           <Link href="/tech" className="group mt-6 inline-flex items-center gap-2 py-2 font-semibold text-primary hover:text-accent">
-            Mehr zum Tech-Stack und KI im Entwicklungsprozess
+            {t("Mehr zum Tech-Stack und KI im Entwicklungsprozess", "More about the tech stack and AI in our development process")}
             <ArrowRight className="h-4 w-4 transition-transform motion-safe:group-hover:translate-x-1" aria-hidden />
           </Link>
         </div>

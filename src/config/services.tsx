@@ -32,6 +32,8 @@ import {
   Workflow,
   type LucideIcon,
 } from "lucide-react";
+import type { Locale } from "@/lib/i18n";
+import { servicesEn } from "./services.en";
 
 export type ServiceOffering = { title: string; text: string; Icon: LucideIcon };
 export type ServiceStep = { title: string; text: string };
@@ -570,3 +572,17 @@ export const services: Service[] = [
     references: [],
   },
 ];
+
+/** Services in the requested language. Icons, stack and references stay the same. */
+export function getServices(locale: Locale): Service[] {
+  if (locale === "de") return services;
+  return services.map((s) => {
+    const en = servicesEn[s.slug];
+    if (!en) return s;
+    return {
+      ...s,
+      ...en,
+      offerings: s.offerings.map((o, i) => ({ ...o, ...(en.offerings[i] ?? {}) })),
+    };
+  });
+}

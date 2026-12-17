@@ -8,6 +8,7 @@ import Header from '@/components/layout/header';
 import Footer from '@/components/layout/footer';
 import Chatbot from '@/components/chatbot/chatbot';
 import CursorTrail from '@/components/home/cursor-trail';
+import { useT } from '@/components/i18n/locale-provider';
 
 // Three.js is large; keep it out of the initial bundle and off the server.
 const BackgroundPointsAnimation = dynamic(
@@ -17,6 +18,7 @@ const BackgroundPointsAnimation = dynamic(
 
 export default function SiteShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const t = useT();
   const isAppArea = pathname.startsWith('/admin') || pathname === '/login';
 
   if (isAppArea) {
@@ -36,7 +38,7 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
         href="#inhalt"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-sm focus:bg-primary focus:px-4 focus:py-2 focus:text-primary-foreground"
       >
-        Zum Inhalt springen
+        {t("Zum Inhalt springen", "Skip to content")}
       </a>
       <div className="flex min-h-screen flex-col">
         <BackgroundPointsAnimation />

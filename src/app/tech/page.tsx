@@ -3,7 +3,8 @@ import Link from "next/link";
 import { motion } from "framer-motion";
 import { Sparkles } from "lucide-react";
 import CtaButton from "@/components/cta-button";
-import { techLayers, aiWorkflowTools } from "@/config/tech";
+import { getTechLayers, getAiWorkflowTools } from "@/config/tech";
+import { useLocale, useT } from "@/components/i18n/locale-provider";
 
 const reveal = {
   initial: { opacity: 0, y: 24 },
@@ -13,6 +14,10 @@ const reveal = {
 } as const;
 
 export default function TechPage() {
+  const { locale } = useLocale();
+  const t = useT();
+  const techLayers = getTechLayers(locale);
+  const aiWorkflowTools = getAiWorkflowTools(locale);
   return (
     <div className="container mx-auto px-4 py-16 sm:px-8 md:py-24">
       <motion.header
@@ -22,10 +27,12 @@ export default function TechPage() {
         transition={{ duration: 0.5 }}
       >
         <p className="mb-3 text-sm font-semibold uppercase tracking-widest text-accent">Tech-Stack</p>
-        <h1 className="mb-4 text-4xl font-bold tracking-tighter md:text-5xl">Moderne Technik, verständlich erklärt</h1>
+        <h1 className="mb-4 text-4xl font-bold tracking-tighter md:text-5xl">{t("Moderne Technik, verständlich erklärt", "Modern technology, explained clearly")}</h1>
         <p className="text-lg text-muted-foreground md:text-xl">
-          Sie müssen kein Framework kennen, um eine gute Website zu bekommen. Trotzdem sollen Sie wissen, worauf Ihr Projekt
-          aufbaut – und warum.
+          {t(
+            "Sie müssen kein Framework kennen, um eine gute Website zu bekommen. Trotzdem sollen Sie wissen, worauf Ihr Projekt aufbaut – und warum.",
+            "You don't need to know any framework to get a good website. But you should know what your project is built on – and why.",
+          )}
         </p>
       </motion.header>
 
@@ -34,15 +41,20 @@ export default function TechPage() {
         <div className="grid gap-10 lg:grid-cols-5">
           <div className="lg:col-span-2">
             <p className="mb-3 inline-flex items-center gap-2 text-sm font-semibold text-accent">
-              <Sparkles className="h-4 w-4" aria-hidden /> So entwickeln wir
+              <Sparkles className="h-4 w-4" aria-hidden /> {t("So entwickeln wir", "How we build")}
             </p>
-            <h2 id="ki-prozess" className="text-3xl font-bold tracking-tight">KI im Entwicklungsprozess</h2>
+            <h2 id="ki-prozess" className="text-3xl font-bold tracking-tight">{t("KI im Entwicklungsprozess", "AI in our development process")}</h2>
             <p className="mt-4 text-muted-foreground">
-              KI steckt bei uns nicht nur in den Produkten, sondern in unserer täglichen Arbeit. Sie übernimmt Routine,
-              beschleunigt Prototypen und prüft Qualität – damit mehr Zeit für Konzept, Design und Feinschliff bleibt.
+              {t(
+                "KI steckt bei uns nicht nur in den Produkten, sondern in unserer täglichen Arbeit. Sie übernimmt Routine, beschleunigt Prototypen und prüft Qualität – damit mehr Zeit für Konzept, Design und Feinschliff bleibt.",
+                "AI isn't only part of our products, it's part of our daily work. It handles routine tasks, speeds up prototypes and checks quality – leaving more time for concept, design and polish.",
+              )}
             </p>
             <p className="mt-4 text-muted-foreground">
-              Wichtig dabei: Die Verantwortung bleibt beim Menschen. Jedes Ergebnis wird geprüft, bevor es zu Ihnen geht.
+              {t(
+                "Wichtig dabei: Die Verantwortung bleibt beim Menschen. Jedes Ergebnis wird geprüft, bevor es zu Ihnen geht.",
+                "What matters: responsibility stays with people. Every result is reviewed before it reaches you.",
+              )}
             </p>
           </div>
           <ul className="grid gap-4 sm:grid-cols-2 lg:col-span-3">
@@ -59,9 +71,9 @@ export default function TechPage() {
       {/* Layers */}
       <section aria-labelledby="ebenen">
         <motion.div {...reveal} className="mx-auto mb-12 max-w-2xl text-center">
-          <h2 id="ebenen" className="text-3xl font-bold tracking-tight">Fünf Ebenen, ein Produkt</h2>
+          <h2 id="ebenen" className="text-3xl font-bold tracking-tight">{t("Fünf Ebenen, ein Produkt", "Five layers, one product")}</h2>
           <p className="mt-4 text-muted-foreground">
-            Von dem, was Ihre Besucher sehen, bis zu dem, wo alles läuft.
+            {t("Von dem, was Ihre Besucher sehen, bis zu dem, wo alles läuft.", "From what your visitors see to where everything runs.")}
           </p>
         </motion.div>
 
@@ -73,7 +85,7 @@ export default function TechPage() {
               </div>
               <div className="grid gap-6 rounded-2xl border bg-secondary/40 p-6 md:p-8 lg:grid-cols-5">
                 <div className="lg:col-span-2">
-                  <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">Ebene {i + 1}</p>
+                  <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">{t("Ebene", "Layer")} {i + 1}</p>
                   <h3 className="mt-1 text-2xl font-bold">{layer.name}</h3>
                   <p className="mt-1 font-medium text-accent">{layer.label}</p>
                   <p className="mt-3 text-muted-foreground">{layer.benefit}</p>
@@ -93,12 +105,12 @@ export default function TechPage() {
       </section>
 
       <div className="mt-24 text-center">
-        <h2 className="mb-4 text-3xl font-bold tracking-tight">Welche Technik passt zu Ihrem Projekt?</h2>
+        <h2 className="mb-4 text-3xl font-bold tracking-tight">{t("Welche Technik passt zu Ihrem Projekt?", "Which technology fits your project?")}</h2>
         <p className="mx-auto mb-8 max-w-2xl text-muted-foreground">
-          Wir wählen nicht das Neueste, sondern das Passende – und erklären Ihnen, warum.
+          {t("Wir wählen nicht das Neueste, sondern das Passende – und erklären Ihnen, warum.", "We don't pick the newest, we pick what fits – and explain why.")}
         </p>
         <CtaButton asChild size="lg">
-          <Link href="/kontakt">Projekt besprechen</Link>
+          <Link href="/kontakt">{t("Projekt besprechen", "Discuss your project")}</Link>
         </CtaButton>
       </div>
     </div>

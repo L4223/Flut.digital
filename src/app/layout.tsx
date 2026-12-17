@@ -2,39 +2,49 @@ import type { Metadata, Viewport } from 'next';
 import '@fontsource-variable/inter';
 import './globals.css';
 import SiteShell from '@/components/layout/site-shell';
-import { siteConfig } from '@/config/site';
+import { LocaleProvider } from '@/components/i18n/locale-provider';
+import { siteConfig, getSiteText } from '@/config/site';
+import { getLocale } from '@/lib/i18n-server';
 
-export const metadata: Metadata = {
-  metadataBase: new URL(siteConfig.url),
-  title: {
-    default: `${siteConfig.name} – Webdesign, KI & 3D aus Schleswig-Holstein`,
-    template: `%s | ${siteConfig.name}`,
-  },
-  description: siteConfig.description,
-  openGraph: {
-    type: 'website',
-    locale: 'de_DE',
-    url: siteConfig.url,
-    siteName: siteConfig.name,
-    title: siteConfig.name,
-    description: siteConfig.description,
-  },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale();
+  const text = getSiteText(locale);
+  return {
+    metadataBase: new URL(siteConfig.url),
+    title: {
+      default: `${siteConfig.name} – ${text.titleSuffix}`,
+      template: `%s | ${siteConfig.name}`,
+    },
+    description: text.description,
+    alternates: { languages: { de: '/de', en: '/en' } },
+    openGraph: {
+      type: 'website',
+      locale: locale === 'en' ? 'en_US' : 'de_DE',
+      url: siteConfig.url,
+      siteName: siteConfig.name,
+      title: siteConfig.name,
+      description: text.description,
+    },
+  };
+}
 
 export const viewport: Viewport = {
   themeColor: '#0C1018',
   colorScheme: 'dark',
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const locale = await getLocale();
   return (
-    <html lang="de">
+    <html lang={locale}>
       <body className="font-body antialiased">
-        <SiteShell>{children}</SiteShell>
+        <LocaleProvider initialLocale={locale}>
+          <SiteShell>{children}</SiteShell>
+        </LocaleProvider>
       </body>
     </html>
   );

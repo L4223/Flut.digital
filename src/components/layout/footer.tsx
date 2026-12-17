@@ -1,18 +1,25 @@
 
+"use client";
+
 import Link from "next/link";
-import { siteConfig, navItems } from "@/config/site";
+import { useLocale } from "@/components/i18n/locale-provider";
+import { siteConfig, getNavItems, getSiteText } from "@/config/site";
 import { Github, Linkedin, Instagram } from "lucide-react";
 import WaveLogo from "../icons/wave-logo";
 
 export default function Footer() {
+  const { locale } = useLocale();
+  const en = locale === "en";
+  const navItems = getNavItems(locale);
   const legalLinks = [
-    { title: "Impressum", href: "/recht/impressum" },
-    { title: "Datenschutz", href: "/recht/datenschutz" },
+    { title: en ? "Legal notice" : "Impressum", href: "/recht/impressum" },
+    { title: en ? "Privacy policy" : "Datenschutz", href: "/recht/datenschutz" },
   ];
 
   const icons = { GitHub: Github, LinkedIn: Linkedin, Instagram: Instagram };
   const socialLinks = siteConfig.social.map((s) => ({ ...s, icon: icons[s.name] }));
-  const { email, region } = siteConfig.contact;
+  const { email } = siteConfig.contact;
+  const { region } = getSiteText(locale);
 
   return (
     <footer className="border-t">
@@ -44,7 +51,7 @@ export default function Footer() {
                 </ul>
             </div>
             <div>
-                <h2 className="font-semibold mb-3">Rechtliches</h2>
+                <h2 className="font-semibold mb-3">{en ? "Legal" : "Rechtliches"}</h2>
                 <ul className="space-y-1">
                     {legalLinks.map((item) => (
                     <li key={item.href}>
@@ -72,7 +79,7 @@ export default function Footer() {
       </div>
       <div className="border-t">
         <div className="container mx-auto px-4 md:px-6 py-4 text-center text-sm text-muted-foreground">
-            © {new Date().getFullYear()} {siteConfig.name}. Alle Rechte vorbehalten.
+            © {new Date().getFullYear()} {siteConfig.name}. {en ? "All rights reserved." : "Alle Rechte vorbehalten."}
         </div>
       </div>
     </footer>

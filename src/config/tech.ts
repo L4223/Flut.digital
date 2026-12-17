@@ -1,4 +1,5 @@
 import { Monitor, Box, BrainCircuit, Database, Cloud, type LucideIcon } from "lucide-react";
+import type { Locale } from "@/lib/i18n";
 
 export type Tech = { name: string; what: string };
 
@@ -89,3 +90,90 @@ export const aiWorkflowTools: Tech[] = [
   { name: "Automatisierte Audits", what: "Prüfen Barrierefreiheit, Performance und SEO, bevor ein Projekt live geht." },
   { name: "Recherche & Konzeption", what: "KI hilft, Anforderungen zu strukturieren und Wettbewerber zu analysieren." },
 ];
+
+type LayerTextEn = { label: string; name: string; benefit: string; stack: string[] };
+
+/** English texts per layer; `stack` holds the "what" texts in the same order as above. */
+const techLayersEn: Record<string, LayerTextEn> = {
+  frontend: {
+    label: "What your visitors see",
+    name: "Interface",
+    benefit: "Fast loading times, good visibility on Google and a layout that works on every device.",
+    stack: [
+      "The foundation of modern websites: loads fast and is optimised for search engines.",
+      "A toolkit for interactive interfaces, used by millions of developers.",
+      "JavaScript with type checking – finds bugs before your users see them.",
+      "A consistent design system for clean, uniform styling.",
+      "Smooth animations that tone themselves down when users prefer less motion.",
+    ],
+  },
+  "3d": {
+    label: "What excites",
+    name: "3D & Augmented Reality",
+    benefit: "3D models and AR experiences right in the browser – no app download.",
+    stack: [
+      "3D graphics in the browser, e.g. for interactive product views or animations.",
+      "Displays 3D models and places them in the real world with a tap.",
+      "The web standard for AR and VR – works on current smartphones.",
+    ],
+  },
+  ai: {
+    label: "What thinks along",
+    name: "Artificial Intelligence",
+    benefit: "Chatbots, automated workflows and analyses that take work off your team.",
+    stack: [
+      "Very fast inference for open language models such as gpt-oss – e.g. for the chat on this website.",
+      "Google's language models for texts, analyses and assistants.",
+      "More powerful language models – we pick the right one for your case.",
+      "For custom machine learning models when off-the-shelf AI isn't enough.",
+    ],
+  },
+  backend: {
+    label: "What works behind the scenes",
+    name: "Data & Servers",
+    benefit: "Logins, forms, content and data – stored securely and available fast.",
+    stack: [
+      "Server logic in JavaScript – fast and widely used.",
+      "The first choice for data processing and AI applications.",
+      "Google's database, authentication and file storage – ideal for web apps.",
+      "A proven database for structured data such as customers or orders.",
+      "Very fast storage for content that is requested often.",
+    ],
+  },
+  infra: {
+    label: "Where everything runs",
+    name: "Hosting & Cloud",
+    benefit: "Reliable operation that scales with your visitor numbers.",
+    stack: [
+      "Hosting for Next.js sites with a global network for short loading times.",
+      "Scalable infrastructure for larger applications and AI services.",
+      "Packages applications so they run equally reliably everywhere.",
+    ],
+  },
+};
+
+const aiWorkflowToolsEn: Tech[] = [
+  { name: "AI coding assistants", what: "e.g. Claude Code: write routine code and tests and review changes – we sign off every line." },
+  { name: "AI prototyping", what: "e.g. Firebase Studio with Gemini: an idea quickly becomes a clickable prototype." },
+  { name: "Automated audits", what: "Check accessibility, performance and SEO before a project goes live." },
+  { name: "Research & concept", what: "AI helps to structure requirements and analyse competitors." },
+];
+
+export function getTechLayers(locale: Locale): TechLayer[] {
+  if (locale === "de") return techLayers;
+  return techLayers.map((layer) => {
+    const en = techLayersEn[layer.id];
+    if (!en) return layer;
+    return {
+      ...layer,
+      label: en.label,
+      name: en.name,
+      benefit: en.benefit,
+      stack: layer.stack.map((t, i) => ({ ...t, what: en.stack[i] ?? t.what })),
+    };
+  });
+}
+
+export function getAiWorkflowTools(locale: Locale): Tech[] {
+  return locale === "en" ? aiWorkflowToolsEn : aiWorkflowTools;
+}

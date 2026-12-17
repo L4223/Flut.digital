@@ -3,7 +3,8 @@ import { useRef } from "react";
 import Link from "next/link";
 import { motion, useInView } from "framer-motion";
 import { ArrowRight } from "lucide-react";
-import { services, type Service } from "@/config/services";
+import { getServices, type Service } from "@/config/services";
+import { useLocale, useT } from "@/components/i18n/locale-provider";
 import { cn } from "@/lib/utils";
 import CtaButton from "../cta-button";
 import { serviceIllustrations } from "./service-illustrations";
@@ -23,6 +24,7 @@ function ServiceCard({ service, index }: { service: Service; index: number }) {
   // Animations run only while the card is on screen.
   const inView = useInView(ref, { amount: 0.4 });
   const Illustration = serviceIllustrations[service.slug];
+  const t = useT();
 
   return (
     <motion.div
@@ -53,7 +55,7 @@ function ServiceCard({ service, index }: { service: Service; index: number }) {
           />
         </div>
         <p className="mt-2 text-muted-foreground">{service.description}</p>
-        <ul className="mt-6 flex flex-wrap gap-2" aria-label={`Schwerpunkte ${service.title}`}>
+        <ul className="mt-6 flex flex-wrap gap-2" aria-label={`${t("Schwerpunkte", "Focus areas")} ${service.title}`}>
           {service.features.slice(0, 3).map((f) => (
             <li key={f} className="rounded-full border bg-background/60 px-3 py-1 text-xs text-muted-foreground">{f}</li>
           ))}
@@ -64,6 +66,9 @@ function ServiceCard({ service, index }: { service: Service; index: number }) {
 }
 
 export default function ServicesSection() {
+  const { locale } = useLocale();
+  const t = useT();
+  const services = getServices(locale);
   const ordered = ORDER.map((slug) => services.find((s) => s.slug === slug)).filter(Boolean) as Service[];
 
   return (
@@ -75,12 +80,12 @@ export default function ServicesSection() {
         viewport={{ once: true }}
         transition={{ duration: 0.5 }}
       >
-        <p className="mb-3 text-sm font-semibold uppercase tracking-widest text-accent">Leistungen</p>
+        <p className="mb-3 text-sm font-semibold uppercase tracking-widest text-accent">{t("Leistungen", "Services")}</p>
         <h2 id="kompetenzen-titel" className="text-3xl font-bold tracking-tighter md:text-4xl">
-          Unsere Kernkompetenzen
+          {t("Unsere Kernkompetenzen", "Our core competencies")}
         </h2>
         <p className="mt-4 text-lg text-muted-foreground">
-          Fünf Disziplinen, ein Team – und KI als Werkzeug in jeder davon.
+          {t("Fünf Disziplinen, ein Team – und KI als Werkzeug in jeder davon.", "Five disciplines, one team – and AI as a tool in each of them.")}
         </p>
       </motion.div>
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-6">
@@ -90,7 +95,7 @@ export default function ServicesSection() {
       </div>
       <div className="mt-12 text-center">
         <CtaButton variant="outline" asChild>
-          <Link href="/leistungen">Alle Leistungen ansehen</Link>
+          <Link href="/leistungen">{t("Alle Leistungen ansehen", "View all services")}</Link>
         </CtaButton>
       </div>
     </section>

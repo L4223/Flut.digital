@@ -5,7 +5,8 @@ import { motion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
 import CtaButton from "../cta-button";
 import DeviceMockup from "../references/device-mockup";
-import { staticReferences, type Reference } from "@/config/references";
+import { getStaticReferences, type Reference } from "@/config/references";
+import { useLocale, useT } from "@/components/i18n/locale-provider";
 import { getAllReferences } from "@/lib/references";
 
 const reveal = {
@@ -17,11 +18,14 @@ const reveal = {
 
 export default function ReferencesSection() {
   // Static case studies render immediately; CMS entries are merged in afterwards.
-  const [items, setItems] = useState<Reference[]>(staticReferences);
+  const { locale } = useLocale();
+  const t = useT();
+  const [items, setItems] = useState<Reference[]>(() => getStaticReferences(locale));
 
   useEffect(() => {
-    getAllReferences().then(setItems).catch(() => {});
-  }, []);
+    setItems(getStaticReferences(locale));
+    getAllReferences(locale).then(setItems).catch(() => {});
+  }, [locale]);
 
   const [featured, ...rest] = items;
   if (!featured) return null;
@@ -30,16 +34,16 @@ export default function ReferencesSection() {
     <section aria-labelledby="referenzen-titel">
       <motion.div {...reveal} className="mb-12 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
         <div className="max-w-2xl">
-          <p className="mb-3 text-sm font-semibold uppercase tracking-widest text-accent">Referenzen</p>
+          <p className="mb-3 text-sm font-semibold uppercase tracking-widest text-accent">{t("Referenzen", "Work")}</p>
           <h2 id="referenzen-titel" className="text-3xl font-bold tracking-tighter md:text-4xl">
-            Projekte, die im Einsatz sind
+            {t("Projekte, die im Einsatz sind", "Projects in real use")}
           </h2>
           <p className="mt-4 text-lg text-muted-foreground">
-            Vom Dorfcafé bis zur AR-Lernplattform: ein Blick auf echte Arbeiten – mit Screenshots, Aufgabe und Lösung.
+            {t("Vom Dorfcafé bis zur AR-Lernplattform: ein Blick auf echte Arbeiten – mit Screenshots, Aufgabe und Lösung.", "From a village café to an AR learning platform: a look at real work – with screenshots, the challenge and the solution.")}
           </p>
         </div>
         <Link href="/referenzen" className="group inline-flex items-center gap-2 py-2 font-semibold text-primary hover:text-accent">
-          Alle Projekte
+          {t("Alle Projekte", "All projects")}
           <ArrowRight className="h-4 w-4 transition-transform motion-safe:group-hover:translate-x-1" aria-hidden />
         </Link>
       </motion.div>
@@ -63,14 +67,14 @@ export default function ReferencesSection() {
           </h3>
           <p className="mt-4 text-muted-foreground">{featured.description}</p>
           {featured.stack && (
-            <ul className="mt-6 flex flex-wrap gap-2" aria-label="Eingesetzte Technologien">
+            <ul className="mt-6 flex flex-wrap gap-2" aria-label={t("Eingesetzte Technologien", "Technologies used")}>
               {featured.stack.slice(0, 4).map((t) => (
                 <li key={t} className="rounded-full border bg-background/60 px-3 py-1 text-xs text-muted-foreground">{t}</li>
               ))}
             </ul>
           )}
           <span className="mt-8 inline-flex items-center gap-2 font-semibold text-primary group-hover:text-accent" aria-hidden>
-            Case Study ansehen
+            {t("Case Study ansehen", "View case study")}
             <ArrowRight className="h-4 w-4 transition-transform motion-safe:group-hover:translate-x-1" />
           </span>
         </div>
@@ -105,7 +109,7 @@ export default function ReferencesSection() {
 
       <div className="mt-12 text-center md:hidden">
         <CtaButton variant="outline" asChild>
-          <Link href="/referenzen">Alle Projekte ansehen</Link>
+          <Link href="/referenzen">{t("Alle Projekte ansehen", "View all projects")}</Link>
         </CtaButton>
       </div>
     </section>

@@ -1,16 +1,26 @@
 import type { Metadata } from "next";
 import { siteConfig } from "@/config/site";
+import { getLocale } from "@/lib/i18n-server";
 
-export const metadata: Metadata = {
-  title: "Datenschutz",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale();
+  return {
+  title: locale === "en" ? "Privacy policy" : "Datenschutz",
+  };
+}
 
-export default function DatenschutzPage() {
+export default async function DatenschutzPage() {
+  const locale = await getLocale();
   const { owner, address, email, phone } = siteConfig.contact;
 
   return (
     <div className="container mx-auto max-w-3xl px-4 py-16 md:py-24">
       <div className="prose prose-invert max-w-none prose-h1:text-4xl prose-h1:font-bold prose-h1:tracking-tighter prose-h2:font-semibold prose-a:text-primary hover:prose-a:text-accent">
+        {locale === "en" && (
+          <p lang="en" className="rounded-lg border bg-secondary/50 px-4 py-3 text-sm">
+            This page is provided in German, as required by German law.
+          </p>
+        )}
         <h1>Datenschutzerklärung</h1>
         <p>Stand: November 2026</p>
 
@@ -33,6 +43,11 @@ export default function DatenschutzPage() {
           Analyse-Dienste ein. Schriftarten werden von unserem eigenen Server ausgeliefert; beim Seitenaufruf
           wird keine Verbindung zu Google Fonts aufgebaut. Eine Einwilligung nach § 25 TDDDG ist daher nicht
           erforderlich.
+        </p>
+        <p>
+          Wenn Sie die Sprache wechseln, speichern wir Ihre Auswahl („de“ oder „en“) in einem technisch
+          notwendigen Cookie namens <code>lang</code> für bis zu ein Jahr. Es enthält keine weiteren Daten
+          und wird nicht ausgewertet (§ 25 Abs. 2 Nr. 2 TDDDG).
         </p>
 
         <h2>3. Aufruf der Website und Server-Logfiles</h2>

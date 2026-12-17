@@ -3,7 +3,9 @@
 
 import Link from "next/link";
 import { useState, useEffect } from "react";
-import { siteConfig, navItems } from "@/config/site";
+import { siteConfig, getNavItems } from "@/config/site";
+import LanguageSwitcher from "@/components/i18n/language-switcher";
+import { useLocale } from "@/components/i18n/locale-provider";
 import CtaButton from "@/components/cta-button";
 import { Menu, X } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -12,6 +14,9 @@ import WaveLogo from "../icons/wave-logo";
 
 export default function Header() {
     const [isScrolled, setIsScrolled] = useState(false);
+    const { locale } = useLocale();
+    const en = locale === "en";
+    const navItems = getNavItems(locale);
 
     useEffect(() => {
         const handleScroll = () => {
@@ -49,20 +54,24 @@ export default function Header() {
 
                 {/* Desktop Navigation */}
                 <div className="hidden md:flex items-center gap-14">
-                    <nav aria-label="Hauptnavigation" className="flex gap-6 items-center">
+                    <nav aria-label={en ? "Main navigation" : "Hauptnavigation"} className="flex gap-6 items-center">
                         {navLinks}
                     </nav>
-                    <CtaButton asChild size="sm">
-                        <Link href="/kontakt">Kontakt</Link>
-                    </CtaButton>
+                    <div className="flex items-center gap-4">
+                        <LanguageSwitcher />
+                        <CtaButton asChild size="sm">
+                            <Link href="/kontakt">{en ? "Contact" : "Kontakt"}</Link>
+                        </CtaButton>
+                    </div>
                 </div>
 
 
                 {/* Mobile Navigation */}
-                <div className="md:hidden">
+                <div className="flex items-center gap-3 md:hidden">
+                    <LanguageSwitcher />
                     <Sheet>
                         <SheetTrigger asChild>
-                            <button className="p-2.5 -mr-2.5" aria-label="Menü öffnen">
+                            <button className="p-2.5 -mr-2.5" aria-label={en ? "Open menu" : "Menü öffnen"}>
                                 <Menu className="h-6 w-6" aria-hidden="true" />
                             </button>
                         </SheetTrigger>
@@ -73,7 +82,7 @@ export default function Header() {
                                     <WaveLogo className="h-6 w-6 text-primary" />
                                     <span className="font-bold">{siteConfig.name}</span>
                                 </Link>
-                                <nav aria-label="Mobile Navigation" className="flex flex-col gap-2 mb-8">
+                                <nav aria-label={en ? "Mobile navigation" : "Mobile Navigation"} className="flex flex-col gap-2 mb-8">
                                     {navItems.map((item) => (
                                         <SheetClose asChild key={item.href}>
                                             <Link
@@ -86,7 +95,7 @@ export default function Header() {
                                     ))}
                                 </nav>
                                 <CtaButton asChild className="w-full">
-                                    <Link href="/kontakt">Kontakt</Link>
+                                    <Link href="/kontakt">{en ? "Contact" : "Kontakt"}</Link>
                                 </CtaButton>
                             </div>
                         </SheetContent>
